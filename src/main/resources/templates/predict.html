@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{predict.title} + ' — ' + ${model.name}">Prediction</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div class="container">
+    <div class="card">
+        <h2><span th:text="#{predict.heading}">Test</span> <span th:text="${model.name}">model</span></h2>
+        <form th:action="@{/models/{id}/predict(id=${model.id})}" method="post">
+            <label><span th:text="#{predict.prompt}">Prompt</span>
+                <input type="text" name="prompt" required th:value="${prompt != null ? prompt : 'Hello how are you ?'}">
+            </label>
+            <label><span th:text="#{predict.temperature}">Temperature</span>
+                <input type="number" step="0.1" name="temperature" th:value="${temperature != null ? temperature : 1.0}">
+            </label>
+            <br>
+            <button type="submit" class="btn" th:text="#{predict.submit}">Run prediction</button>
+        </form>
+    </div>
+
+    <div class="card" th:if="${result != null}">
+        <h3 th:text="#{predict.result}">Result</h3>
+        <p><strong th:text="#{predict.tokensRead}">Tokens read:</strong> <span th:text="${result.tokens}"></span></p>
+        <p><strong th:text="#{predict.nextToken}">Predicted token:</strong> <span class="badge" style="font-size:1rem;" th:text="${result.nextToken}"></span></p>
+
+        <table>
+            <thead>
+            <tr>
+                <th th:text="#{predict.col.token}">Token</th>
+                <th th:text="#{predict.col.probability}">Probability</th>
+                <th style="width:50%;" th:text="#{predict.col.visualization}">Visualization</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="entry : ${result.probabilities}">
+                <td th:text="${entry.key}">token</td>
+                <td th:text="${#numbers.formatDecimal(entry.value * 100, 1, 2)} + ' %'">0 %</td>
+                <td>
+                    <div class="bar-wrap">
+                        <div class="bar" th:style="'width:' + (${entry.value * 100}) + '%'"></div>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

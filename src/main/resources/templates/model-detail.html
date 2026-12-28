@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{modelDetail.title} + ' — ' + ${model.name}">Model detail</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div class="container">
+    <div class="card">
+        <h2 th:text="${model.name}">Model</h2>
+        <p><strong th:text="#{modelDetail.id}">ID:</strong> <code th:text="${model.id}">id</code></p>
+        <p><strong th:text="#{modelDetail.hiddenLayers}">Hidden layers:</strong> <span th:text="${model.layerSizes}">[256]</span></p>
+        <p><strong th:text="#{modelDetail.activation}">Activation:</strong> <span class="badge" th:text="${model.activation}">tanh</span></p>
+        <p><strong th:text="#{modelDetail.weightInit}">Weight initialization:</strong> <span class="badge" th:text="${model.weightInitStrategy != null ? model.weightInitStrategy : 'XAVIER_UNIFORM'}">XAVIER_UNIFORM</span></p>
+        <p><strong th:text="#{modelDetail.biasInit}">Bias initialization:</strong> <span class="badge" th:text="${model.biasInitStrategy != null ? model.biasInitStrategy : 'ZERO'}">ZERO</span></p>
+        <p><strong th:text="#{modelDetail.learningRate}">Learning rate:</strong> <span th:text="${model.learningRate}">0.01</span></p>
+        <p><strong th:text="#{modelDetail.embeddingDim}">Embedding dimension:</strong> <span th:text="${model.embeddingDim}">64</span></p>
+        <p><strong th:text="#{modelDetail.vocab}">Vocabulary:</strong> <span th:text="${model.vocab != null ? #strings.listJoin(model.vocab, ', ') : ''}"></span></p>
+
+        <div style="margin-top: 1.5rem;">
+            <a class="btn btn-success" th:href="@{/training}" th:text="#{modelDetail.openTraining}">Open training</a>
+            <a class="btn" th:href="@{/models/{id}/predict(id=${model.id})}" th:text="#{modelDetail.testPredict}">Test a prediction</a>
+            <a class="btn btn-secondary" th:href="@{/models/{id}/nodes(id=${model.id})}" th:text="#{modelDetail.viewNodes}">View nodes</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 th:text="#{modelDetail.clone.heading}">Clone this model (Warm-start / Fork)</h3>
+        <form th:action="@{/models/{id}/clone(id=${model.id})}" method="post">
+            <label th:text="#{modelDetail.clone.name}">Clone name (required and unique)
+                <input type="text" name="name" required th:value="${model.name + '-clone'}">
+            </label>
+            <label th:text="#{modelDetail.clone.lr}">New learning rate (optional)
+                <input type="number" step="0.0001" name="learningRate" th:value="${model.learningRate}">
+            </label>
+            <br>
+            <button type="submit" class="btn" th:text="#{modelDetail.clone.submit}">Clone</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 th:text="#{modelDetail.danger.heading}">Danger zone</h3>
+        <form th:action="@{/models/{id}/delete(id=${model.id})}" method="post">
+            <button type="submit" class="btn btn-danger" th:text="#{modelDetail.danger.delete}">Delete this model and its nodes</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

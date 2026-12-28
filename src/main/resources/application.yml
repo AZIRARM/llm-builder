@@ -1,0 +1,11 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: llm-node-api
+  thymeleaf:
+    cache: false
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/llm_node_db

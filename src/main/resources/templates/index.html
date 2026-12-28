@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{index.title}">llm-node-api — Models</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div class="container">
+    <div class="card">
+        <h2 th:text="#{index.heading}">Saved models</h2>
+        <div th:if="${#lists.isEmpty(models)}">
+            <p><span th:text="#{index.empty}">No model yet.</span>
+                <a th:href="@{/models/new}" class="btn" th:text="#{index.createModel}">Create a model</a>
+            </p>
+        </div>
+        <table th:if="${!#lists.isEmpty(models)}">
+            <thead>
+            <tr>
+                <th th:text="#{index.col.name}">Name</th>
+                <th th:text="#{index.col.layers}">Layers</th>
+                <th th:text="#{index.col.activation}">Activation</th>
+                <th th:text="#{index.col.weightInit}">Weight Init</th>
+                <th th:text="#{index.col.biasInit}">Bias Init</th>
+                <th th:text="#{index.col.vocab}">Vocab.</th>
+                <th th:text="#{index.col.actions}">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="m : ${models}">
+                <td><strong th:text="${m.name}">model</strong></td>
+                <td th:text="${m.layerSizes}">[256]</td>
+                <td><span class="badge" th:text="${m.activation}">tanh</span></td>
+                <td><span class="badge" th:text="${m.weightInitStrategy != null ? m.weightInitStrategy : 'XAVIER_UNIFORM'}">XAVIER_UNIFORM</span></td>
+                <td><span class="badge" th:text="${m.biasInitStrategy != null ? m.biasInitStrategy : 'ZERO'}">ZERO</span></td>
+                <td th:text="${m.vocab != null ? m.vocab.size() : 0}">0</td>
+                <td>
+                    <a class="btn" th:href="@{/models/{id}(id=${m.id})}" th:text="#{index.details}">Details</a>
+                    <a class="btn" th:href="@{/models/{id}/predict(id=${m.id})}" th:text="#{index.predict}">Predict</a>
+                    <a class="btn btn-secondary" th:href="@{/models/{id}/nodes(id=${m.id})}" th:text="#{index.nodes}">Nodes</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

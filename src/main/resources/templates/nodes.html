@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{nodes.title} + ' — ' + ${model.name}">Nodes</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div class="container">
+    <div class="card">
+        <h2><span th:text="#{nodes.heading}">Nodes of</span> <span th:text="${model.name}">model</span> (<span th:text="${#lists.size(nodes)}">0</span>)</h2>
+        <table>
+            <thead>
+            <tr>
+                <th th:text="#{nodes.col.role}">Role</th>
+                <th th:text="#{nodes.col.layer}">Layer</th>
+                <th th:text="#{nodes.col.index}">Index</th>
+                <th th:text="#{nodes.col.token}">Token</th>
+                <th th:text="#{nodes.col.weights}">Num weights</th>
+                <th th:text="#{nodes.col.bias}">Bias</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="n : ${nodes}">
+                <td><span class="badge" th:text="${n.role}">HIDDEN</span></td>
+                <td th:text="${n.layer}">1</td>
+                <td th:text="${n.indexInLayer}">0</td>
+                <td th:text="${n.token != null ? n.token : '-'}">-</td>
+                <td th:text="${n.weights != null ? n.weights.length : 0}">0</td>
+                <td th:text="${#numbers.formatDecimal(n.bias, 1, 4)}">0.0000</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{modelForm.title}">New model — llm-node-api</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div class="container">
+    <div class="card">
+        <h2 th:text="#{modelForm.heading}">Create a new model</h2>
+        <form th:action="@{/models}" method="post">
+            <label><span th:text="#{modelForm.name}">Model name (required and unique)</span>
+                <input type="text" name="name" required th:placeholder="#{modelForm.name.placeholder}">
+            </label>
+
+            <div class="grid-2">
+                <label><span th:text="#{modelForm.layers}">Hidden layers (comma separated)</span>
+                    <input type="text" name="layerSizes" required value="256">
+                </label>
+                <label><span th:text="#{modelForm.embeddingDim}">Vector dimension (embeddingDim)</span>
+                    <input type="number" name="embeddingDim" required value="64">
+                </label>
+            </div>
+
+            <div class="grid-2">
+                <label><span th:text="#{modelForm.activation}">Activation function</span>
+                    <select name="activation">
+                        <option value="tanh">tanh</option>
+                        <option value="relu">relu</option>
+                    </select>
+                </label>
+                <label><span th:text="#{modelForm.learningRate}">Learning Rate</span>
+                    <input type="number" step="0.0001" name="learningRate" required value="0.01">
+                </label>
+            </div>
+
+            <div class="grid-2">
+                <label><span th:text="#{modelForm.weightInit}">Weight initialization algorithm</span>
+                    <select name="weightInitStrategy">
+                        <option value="XAVIER_UNIFORM" selected th:text="#{modelForm.weight.XAVIER_UNIFORM}">Xavier Uniform</option>
+                        <option value="XAVIER_NORMAL" th:text="#{modelForm.weight.XAVIER_NORMAL}">Xavier Normal</option>
+                        <option value="HE_UNIFORM" th:text="#{modelForm.weight.HE_UNIFORM}">He Uniform</option>
+                        <option value="HE_NORMAL" th:text="#{modelForm.weight.HE_NORMAL}">He Normal</option>
+                        <option value="LECUN_NORMAL" th:text="#{modelForm.weight.LECUN_NORMAL}">LeCun Normal</option>
+                        <option value="NORMAL" th:text="#{modelForm.weight.NORMAL}">Normal</option>
+                        <option value="UNIFORM" th:text="#{modelForm.weight.UNIFORM}">Uniform</option>
+                        <option value="ZERO" th:text="#{modelForm.weight.ZERO}">Zero</option>
+                    </select>
+                    <div class="help" th:text="#{modelForm.weightInit.help}">Xavier recommended with tanh; He recommended with ReLU.</div>
+                </label>
+
+                <label><span th:text="#{modelForm.biasInit}">Bias initialization algorithm</span>
+                    <select name="biasInitStrategy">
+                        <option value="ZERO" selected th:text="#{modelForm.bias.ZERO}">Zero (0.0)</option>
+                        <option value="CONSTANT_001" th:text="#{modelForm.bias.CONSTANT_001}">Constant (0.01)</option>
+                        <option value="CONSTANT_01" th:text="#{modelForm.bias.CONSTANT_01}">Constant (0.1)</option>
+                        <option value="SMALL_RANDOM" th:text="#{modelForm.bias.SMALL_RANDOM}">Small random</option>
+                    </select>
+                    <div class="help" th:text="#{modelForm.biasInit.help}">0.0 is standard; 0.01 helps avoid dead neurons in ReLU.</div>
+                </label>
+            </div>
+
+            <label><span th:text="#{modelForm.vocab}">Vocabulary (tokens separated by commas)</span>
+                <textarea name="vocab" rows="4" placeholder="hello,how,are,you,?,good,very,thanks,tomorrow"></textarea>
+            </label>
+            <br>
+            <button type="submit" class="btn" th:text="#{modelForm.submit}">Create and initialize</button>
+            <a th:href="@{/}" class="btn btn-secondary" th:text="#{modelForm.cancel}">Cancel</a>
+        </form>
+    </div>
+</div>
+</body>
+</html>

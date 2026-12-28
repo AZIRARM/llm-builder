@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{training.title}">Training — llm-node-api</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div class="container">
+    <div class="card">
+        <h2 th:text="#{training.heading}">Train a model</h2>
+        <p class="help" th:text="#{training.help}">Click a model in the list to open the JSON upload, parameter settings, training and test modal.</p>
+
+        <div th:if="${#lists.isEmpty(models)}">
+            <p><span th:text="#{training.empty}">No model available.</span>
+                <a th:href="@{/models/new}" class="btn" th:text="#{training.createModel}">Create a model</a>
+            </p>
+        </div>
+
+        <table th:if="${!#lists.isEmpty(models)}">
+            <thead>
+            <tr>
+                <th th:text="#{training.col.name}">Name</th>
+                <th th:text="#{training.col.layers}">Layers</th>
+                <th th:text="#{training.col.activation}">Activation</th>
+                <th th:text="#{training.col.weightInit}">Weight Init</th>
+                <th th:text="#{training.col.biasInit}">Bias Init</th>
+                <th th:text="#{training.col.lr}">LR</th>
+                <th th:text="#{training.col.actions}">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="m : ${models}"
+                class="clickable-row"
+                th:attr="data-id=${m.id},data-name=${m.name},data-lr=${m.learningRate}"
+                th:onclick="openTrainModal(this.dataset.id, this.dataset.name, this.dataset.lr)">
+                <td><strong th:text="${m.name}">model</strong></td>
+                <td th:text="${m.layerSizes}">[256]</td>
+                <td><span class="badge" th:text="${m.activation}">tanh</span></td>
+                <td><span class="badge" th:text="${m.weightInitStrategy != null ? m.weightInitStrategy : 'XAVIER_UNIFORM'}">XAVIER_UNIFORM</span></td>
+                <td><span class="badge" th:text="${m.biasInitStrategy != null ? m.biasInitStrategy : 'ZERO'}">ZERO</span></td>
+                <td th:text="${m.learningRate}">0.01</td>
+                <td th:onclick="event.stopPropagation()">
+                    <button type="button" class="btn btn-success"
+                            th:attr="data-id=${m.id},data-name=${m.name},data-lr=${m.learningRate}"
+                            th:onclick="openTrainModal(this.dataset.id, this.dataset.name, this.dataset.lr)"
+                            th:text="#{training.trainTest}">Train / Test</button>
+                    <a class="btn btn-secondary" th:href="@{/models/{id}(id=${m.id})}" th:text="#{training.details}">Details</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="trainModalBackdrop" class="modal-backdrop" th:onclick="if(event.target === this) closeTrainModal()">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 style="margin:0;"><span th:text="#{training.modal.title}">Model:</span> <span id="modalModelName"></span></h3>
+            <button type="button" class="btn btn-secondary" th:onclick="closeTrainModal()" th:text="#{training.modal.close}">Close</button>
+        </div>
+
+        <input type="hidden" id="modalModelId">
+
+        <div id="sectionSamples" class="section-hidden">
+            <label><span th:utext="#{training.samples.label}">1. Upload a JSON samples file</span>
+                <input type="file" id="samplesFile" accept=".json,application/json">
+            </label>
+            <label><span th:text="#{training.samples.paste}">Or paste / edit samples JSON directly</span>
+                <textarea id="samplesJson" rows="5" placeholder='[{"prompt":"hello how are you","targetToken":"good","weight":1.0}]'></textarea>
+            </label>
+        </div>
+
+        <div id="sectionParams" class="section-divider section-hidden">
+            <h4 style="margin:0 0 0.5rem 0;" th:text="#{training.params.heading}">2. Training parameters</h4>
+
+            <div class="grid-3">
+                <label><span th:text="#{training.params.epochs}">Epochs</span>
+                    <div class="slider-row">
+                        <input type="range" id="paramEpochs" min="1" max="200" step="1" value="20">
+                        <span class="slider-value" id="valEpochs">20</span>
+                    </div>
+                </label>
+                <label><span th:text="#{training.params.lr}">Learning rate</span>
+                    <div class="slider-row">
+                        <input type="range" id="paramLearningRate" min="0.00001" max="0.1" step="0.00001" value="0.01">
+                        <span class="slider-value" id="valLearningRate">0.01000</span>
+                    </div>
+                </label>
+                <label><span th:text="#{training.params.temperature}">Temperature (training + test)</span>
+                    <div class="slider-row">
+                        <input type="range" id="paramTemperature" min="0.1" max="2.0" step="0.05" value="1.0">
+                        <span class="slider-value" id="valTemperature">1.00</span>
+                    </div>
+                </label>
+                <label><span th:text="#{training.params.batchSize}">Batch size</span>
+                    <div class="slider-row">
+                        <input type="range" id="paramBatchSize" min="1" max="64" step="1" value="2">
+                        <span class="slider-value" id="valBatchSize">2</span>
+                    </div>
+                </label>
+                <label><span th:text="#{training.params.gradientClip}">Gradient clip</span>
+                    <div class="slider-row">
+                        <input type="range" id="paramGradientClip" min="0.1" max="5.0" step="0.1" value="1.0">
+                        <span class="slider-value" id="valGradientClip">1.0</span>
+                    </div>
+                </label>
+                <label><span th:text="#{training.params.seed}">Seed</span>
+                    <div class="slider-row">
+                        <input type="range" id="paramSeed" min="0" max="9999" step="1" value="42">
+                        <span class="slider-value" id="valSeed">42</span>
+                    </div>
+                </label>
+                <label><span th:text="#{training.params.persistEvery}">Persist every epochs</span>
+                    <div class="slider-row">
+                        <input type="range" id="paramPersistEvery" min="1" max="50" step="1" value="5">
+                        <span class="slider-value" id="valPersistEvery">5</span>
+                    </div>
+                </label>
+                <label style="display:flex;align-items:center;margin-top:2.1rem;">
+                    <input type="checkbox" id="paramShuffle" checked> <span th:text="#{training.params.shuffle}">Shuffle</span>
+                </label>
+            </div>
+
+            <div style="margin-top:1rem;">
+                <button type="button" class="btn btn-success" id="btnLaunchTrain" th:onclick="launchTraining()" disabled th:text="#{training.params.relaunch}">Relaunch training</button>
+                <span id="trainStaleHint" class="help" style="margin-left:0.5rem;" th:text="#{training.params.staleHint}">Change a parameter then click to relaunch training.</span>
+            </div>
+            <div id="trainStatus" class="status-box" style="display:none;"></div>
+        </div>
+
+        <div id="sectionTest" class="section-divider section-hidden">
+            <h4 style="margin:0 0 0.5rem 0;" th:text="#{training.test.heading}">3. Test the model</h4>
+            <div class="grid-2">
+                <label><span th:text="#{training.test.prompt}">Test prompt</span>
+                    <input type="text" id="testPrompt" th:placeholder="#{training.test.prompt.placeholder}">
+                </label>
+            </div>
+            <div style="margin-top:0.75rem;">
+                <button type="button" class="btn" th:onclick="testModel()" th:text="#{training.test.submit}">Test the model</button>
+            </div>
+            <div id="testResult" class="status-box" style="display:none;"></div>
+        </div>
+
+        <div id="globalUpdateIndicator" class="update-indicator" style="display:none;" th:text="#{training.updating}">Updating…</div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    window.__I18N = {
+        'training.params.staleHint': /*[[#{training.params.staleHint}]]*/ '',
+        'training.params.staleHintChanged': /*[[#{training.params.staleHintChanged}]]*/ '',
+        'training.alert.missingId': /*[[#{training.alert.missingId}]]*/ '',
+        'training.alert.checkId': /*[[#{training.alert.checkId}]]*/ '',
+        'training.error.noModelId': /*[[#{training.error.noModelId}]]*/ '',
+        'training.error.invalidJson': /*[[#{training.error.invalidJson}]]*/ '',
+        'training.error.training': /*[[#{training.error.training}]]*/ '',
+        'training.error.test': /*[[#{training.error.test}]]*/ '',
+        'training.error.emptyPrompt': /*[[#{training.error.emptyPrompt}]]*/ '',
+        'training.status.training': /*[[#{training.status.training}]]*/ '',
+        'training.status.done': /*[[#{training.status.done}]]*/ '',
+        'training.status.epochs': /*[[#{training.status.epochs}]]*/ '',
+        'training.status.initialLoss': /*[[#{training.status.initialLoss}]]*/ '',
+        'training.status.finalLoss': /*[[#{training.status.finalLoss}]]*/ '',
+        'training.status.finalAccuracy': /*[[#{training.status.finalAccuracy}]]*/ '',
+        'training.status.predicted': /*[[#{training.status.predicted}]]*/ '',
+        'training.status.topProbs': /*[[#{training.status.topProbs}]]*/ '',
+        'training.status.none': /*[[#{training.status.none}]]*/ ''
+    };
+</script>
+<script th:src="@{/js/training.js}"></script>
+</body>
+</html>

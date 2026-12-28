@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header">
+    <div><strong>LLM Builder</strong></div>
+    <nav>
+        <a th:href="@{/}" th:text="#{nav.models}">Models</a>
+        <a th:href="@{/training}" th:text="#{nav.training}">Training</a>
+        <a th:href="@{/models/new}" th:text="#{nav.newModel}">+ New model</a>
+        <a th:href="@{/(lang='fr')}">FR</a>
+        <a th:href="@{/(lang='en')}">EN</a>
+        <a th:href="@{/(lang='ar')}">AR</a>
+    </nav>
+</header>
+</body>
+</html>
